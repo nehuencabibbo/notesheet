@@ -1311,6 +1311,12 @@ def run_ui() -> int:
             if folder_tuple == self.folder_paths and self.folder_items:
                 return
 
+            newly_added_folders = (
+                set(folder_tuple) - set(self.folder_paths)
+                if self.folder_items
+                else set()
+            )
+
             expanded_ids = set()
 
             def collect_expanded(parent_iter=None) -> None:
@@ -1353,6 +1359,12 @@ def run_ui() -> int:
                 self.active_folder_id = ALL_FOLDERS_ID
             for folder_id in expanded_ids:
                 folder_iter = self.folder_items.get(folder_id)
+                if folder_iter is not None:
+                    self.folder_tree.expand_to_path(
+                        self.folder_store.get_path(folder_iter)
+                    )
+            for folder in sorted(newly_added_folders):
+                folder_iter = self.folder_items.get(folder_choice_id(folder))
                 if folder_iter is not None:
                     self.folder_tree.expand_to_path(
                         self.folder_store.get_path(folder_iter)
